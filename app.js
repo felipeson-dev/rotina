@@ -5,7 +5,7 @@ const CHAVE = 'rotina.dados';
 const CHAVE_IA = 'rotina.chaves';
 // Versão do app (TEM QUE SER IGUAL ao VERSAO do sw.js). Fica aqui no topo: a 1ª renderização pode abrir em #ajustes e ler esta constante;
 // declarada no fim do arquivo ela ainda não existia e a tela ficava em branco (ReferenceError).
-const APP_V = 'rotina-68';
+const APP_V = 'rotina-69';
 
 // ---------- utilidades ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -801,7 +801,7 @@ function vHoje() {
   const inicioCrono = S.cronoInicio || (typeof CRONOGRAMA !== 'undefined' && CRONOGRAMA.inicio) || '';
   const avisoPreInicio = inicioCrono && h < inicioCrono ? `<section class="cartao ia-cartao">
       <div class="entre" style="gap:8px"><strong>✨ Seu cronograma começa em ${dataLonga(inicioCrono)} (em ${diasAte(inicioCrono)} ${diasAte(inicioCrono) === 1 ? 'dia' : 'dias'})</strong><button class="botao" data-acao="irSemana" data-v="${esc(inicioCrono)}">Ver a 1ª semana</button></div>
-      <p class="fraco" style="margin:0;font-size:14px">Até lá, seus dias estão livres e sem atrasos. Se quiser ir aquecendo antes de segunda, você pode resolver questões, testar uma redação ou abrir qualquer assunto na aba Plano.</p>
+      <p class="fraco" style="margin:0;font-size:14px">Até lá, seus dias estão livres e sem atrasos. Se quiser ir aquecendo antes de começar, você pode resolver questões, testar uma redação ou abrir qualquer assunto na aba Plano.</p>
     </section>` : '';
   const planejar = d.blocos.length ? '' : `<section class="cartao"><h2>Como vai ser o seu dia hoje?</h2><p class="fraco" style="margin:0">Escolha quantas horas livres tem hoje para montar rápido, ou conte abaixo seus horários (treino, compromissos, estudo) que eu organizo os assuntos e a programação do dia.</p>
     <label class="linha" style="gap:8px;cursor:pointer"><input type="checkbox" data-acao="soQToggle" ${ui.soQ ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--rosa)"> <span><b>Hoje só questões</b> <span class="fraco" style="font-size:14px">· sem teoria: o tempo todo vira questões dos assuntos do plano</span></span></label>
