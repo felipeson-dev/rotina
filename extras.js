@@ -224,7 +224,7 @@ Object.assign(ACOES, {
   },
   mesModo: el => { ui.mesModo = el.dataset.v; render(); },
   mesSem: el => { ui.mesSem = el.dataset.v; render(); },
-  irSemana: el => { ui.semana = Math.round((deIso(el.dataset.v) - deIso(semAtual())) / 604800000); ui.view = 'semana'; window.scrollTo(0, 0); render(); },
+  irSemana: el => { ui.semana = Math.round((deIso(segunda(el.dataset.v)) - deIso(semAtual())) / 604800000); ui.view = 'semana'; window.scrollTo(0, 0); render(); },
   calibrarTodos: async () => {
     ui.iaMsg = 'Calibrando os tempos com a IA…'; render();
     const n = await calibrarTempos(true);

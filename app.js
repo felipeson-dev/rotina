@@ -5,7 +5,7 @@ const CHAVE = 'rotina.dados';
 const CHAVE_IA = 'rotina.chaves';
 // Versão do app (TEM QUE SER IGUAL ao VERSAO do sw.js). Fica aqui no topo: a 1ª renderização pode abrir em #ajustes e ler esta constante;
 // declarada no fim do arquivo ela ainda não existia e a tela ficava em branco (ReferenceError).
-const APP_V = 'rotina-67';
+const APP_V = 'rotina-68';
 
 // ---------- utilidades ----------
 const $ = (s, el = document) => el.querySelector(s);
@@ -1146,7 +1146,7 @@ function vAjustes() {
     <section class="cartao"><h2>Cronograma e plano base</h2>
       <p class="fraco" style="margin:0">Você usa o cronograma oficial de Medicina em SP (com aulas do Ferretto). Restaurar o cronograma oficial reaplica os assuntos mantendo o que já foi marcado como feito.</p>
       <div class="linha">${typeof CRONOGRAMA !== 'undefined' ? '<button class="botao claro" data-acao="restaurarCrono">Restaurar cronograma oficial (Ferretto)</button>' : ''}</div>
-      ${typeof detalhe === 'function' ? detalhe('planoBaseAv', 'Modo antigo: gerar plano base genérico por data', `<label class="campo">Começar a estudar em<input type="date" id="base-inicio" value="${hoje() < '2026-11-30' ? '2026-11-30' : hoje()}"></label><div class="linha"><button class="botao contorno" data-acao="refazerBase">Refazer o plano base genérico</button></div>`) : `<label class="campo">Começar a estudar em<input type="date" id="base-inicio" value="${hoje() < '2026-11-30' ? '2026-11-30' : hoje()}"></label><div class="linha"><button class="botao claro" data-acao="refazerBase">Refazer o plano base</button></div>`}
+      ${typeof detalhe === 'function' ? detalhe('planoBaseAv', 'Modo antigo: gerar plano base genérico por data', `<label class="campo">Começar a estudar em<input type="date" id="base-inicio" value="${hoje() < '2026-12-16' ? '2026-12-16' : hoje()}"></label><div class="linha"><button class="botao contorno" data-acao="refazerBase">Refazer o plano base genérico</button></div>`) : `<label class="campo">Começar a estudar em<input type="date" id="base-inicio" value="${hoje() < '2026-12-16' ? '2026-12-16' : hoje()}"></label><div class="linha"><button class="botao claro" data-acao="refazerBase">Refazer o plano base</button></div>`}
     </section>
     <section class="cartao"><h2>Versão do app</h2>
       <p class="fraco" style="margin:0">Esta é a versão <b>${APP_V}</b>. O app se atualiza sozinho quando você volta para ele; se algo parecer desatualizado, toque abaixo. Não apaga nada.</p>

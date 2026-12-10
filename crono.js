@@ -69,8 +69,10 @@ function aplicarCronograma() {
     }
     novos.push(a);
   }
-  // preserva TODOS os assuntos adicionados manualmente pela usuária (feitos ou pendentes) e itens de períodos planejados
-  S.assuntos = [...S.assuntos.filter(a => a.periodo || !a.crono), ...novos];
+  // preserva assuntos adicionados manualmente pela usuária e itens de períodos planejados, descartando o plano base genérico legado
+  const baseTits = new Set(Object.values(typeof CONTEUDO !== 'undefined' ? CONTEUDO : {}).flat());
+  const ehLegadoBase = a => !a.crono && !a.periodo && !a.feito && (a.base || baseTits.has(a.titulo) || /^(Redação:|Simulado |Revisão de )/.test(a.titulo || ''));
+  S.assuntos = [...S.assuntos.filter(a => a.periodo || (!a.crono && !ehLegadoBase(a))), ...novos];
   // dias de hoje em diante: bloco de assunto que não existe mais passa para o equivalente novo; se não houver, sai (o dia se completa sozinho)
   const ids = new Set(novos.map(a => a.id));
   const novoDe = (id, concluido) => { const o = velhos.get(id); if (!o) return null; const l = novos.filter(a => chaveNova(a) === chaveNome(o) || chaveNome(a) === chaveNome(o)); if (!l.length) return null;
@@ -79,6 +81,7 @@ function aplicarCronograma() {
   for (const [dia, d] of Object.entries(S.dias || {})) {
     if (dia < hoje() || !d.blocos) continue;
     d.blocos = d.blocos.filter(b => {
+      if (C.inicio && dia < C.inicio && b.assuntoId && velhos.has(b.assuntoId) && !(b.passos || []).some(p => p.ok) && !b.feito) return false;
       if (!b.assuntoId || ids.has(b.assuntoId) || S.assuntos.some(a => a.id === b.assuntoId)) return true;
       const n = novoDe(b.assuntoId, (b.passos || []).length ? b.passos.every(p => p.ok) : !!b.feito);
       if (n && !d.blocos.some(o => o.assuntoId === n)) { const a = novos.find(x => x.id === n); b.assuntoId = n; b.titulo = a.titulo; return true; }
@@ -120,7 +123,9 @@ if (S.datasDela?.['USP (Fuvest), 1ª fase']?.data === '2027-11-07' && S.datasDel
 
 if (typeof CRONOGRAMA !== 'undefined' && (S.cronoV !== CRONOGRAMA.v || (S.cronoV >= 3 && S.cronoCen !== cenarioDe()))) {
   const n = aplicarCronograma();
-  ui.iaMsg = CRONOGRAMA.v >= 4
+  ui.iaMsg = CRONOGRAMA.v >= 8
+    ? `Cronograma atualizado com início em ${dataLonga(CRONOGRAMA.inicio)} (aulas do Ferretto em 1,25×). Até lá, seus dias estão livres e sem atrasos; tudo o que já foi marcado continua salvo.`
+    : CRONOGRAMA.v >= 4
     ? `Plano atualizado com as aulas do Ferretto: em cada assunto aparecem o módulo e as aulas para assistir (em 1,25×). O que você já fez continua marcado. O plano anterior ficou guardado em Ajustes > Cópias do plano.`
     : `O cronograma novo (v${CRONOGRAMA.v}) está no app: ${n} itens até setembro, com conteúdo, revisões, hábitos e simulados. O plano antigo ficou guardado em Ajustes > Cópias do plano.`;
 }

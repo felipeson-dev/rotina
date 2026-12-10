@@ -84,7 +84,7 @@ function montarPlanoBase(inicio) {
 
   const assuntos = [];
   // ord (0 a 1) é a posição dentro do mês: mistura as matérias ao repartir em semanas. min = minutos estimados.
-  const novo = (mes, materia, titulo, ord = 0.5, min = 0) => assuntos.push({ id: uid(), mes, materia, titulo, semana: null, ord, min, feito: false });
+  const novo = (mes, materia, titulo, ord = 0.5, min = 0) => assuntos.push({ id: uid(), mes, materia, titulo, semana: null, ord, min, feito: false, base: 1 });
   for (const [materia, lista] of Object.entries(CONTEUDO)) {
     const n = lista.length, noMes = {};
     lista.forEach((t, i) => {
