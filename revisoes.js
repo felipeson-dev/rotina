@@ -6,7 +6,7 @@
      (S.foraQ + a.questoes), peso nas provas de Medicina SP (A/B/C + incidência) e marcação de "fraco".
    - Orçamento anti-sufoco: revisões NUNCA engolem os assuntos novos — garantem pelo menos 68% do tempo de estudo
      para conteúdo novo enquanto houver cronograma pendente, intercalam Exatas + Bio/Humanas e misturam até 40%
-     de erros antigos (≥3 dias) com questões inéditas das bancas do cenário dela (Capital ou Campinas). */
+     de erros antigos (≥3 dias) com questões inéditas das bancas dela (SP capital). */
 
 const diasRev = () => S.perfil.diasRev || [3, 6];   // dias da revisão maior (0 = dom … 6 = sáb); padrão: quarta e sábado
 const PESADAS_REV = ['Matemática', 'Física', 'Química'];
@@ -67,8 +67,6 @@ function subRegexDe(a) {
 }
 
 const regexBancaCenario = () => {
-  const cen = (S.perfil && S.perfil.cenario) || 'capital';
-  if (cen === 'campinas') return /unicamp|puc[- ]?campinas|enem|unesp|fuvest/i;
   return /fuvest|unifesp|santa casa|einstein|s[aã]o camilo|fmabc|unesp|famerp|famema|s[ií]rio|fmj|enem/i;
 };
 
@@ -458,7 +456,7 @@ function cfgRev() {
 
 /** Abre uma lista inteligente do banco para os assuntos escolhidos:
     - Em modo revisão (extra.modoRevisao / extra.revisaoIds): mistura até 40% de questões que ela ERROU há ≥3 dias
-      (prática de recuperação ativa!) + 60% inéditas priorizando as bancas do cenário dela (SP Capital ou Campinas).
+      (prática de recuperação ativa!) + 60% inéditas priorizando as bancas dela (SP capital).
     - Marca porId[qid] = a.id para que a atribuição de acertos ao fim da sessão seja 100% exata mesmo em tags compartilhadas! */
 async function questoesDosAssuntos(lista, extra = {}, porAssunto = 10) {
   const qtd = extra.qtd || {}; extra = { ...extra }; delete extra.qtd;

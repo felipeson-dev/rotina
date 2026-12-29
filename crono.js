@@ -1,10 +1,10 @@
 'use strict';
-/* Cronograma definitivo da Uany (cronograma.js, gerado no PC): a partir de 20/11/2026 ele vira o plano do app. Aplica uma vez por
+/* Cronograma definitivo da Uany (cronograma.js, gerado no PC): a partir da data de início (CRONOGRAMA.inicio) ele vira o plano do app. Aplica uma vez por
    versão, com cópia de segurança do plano anterior; o que ela planejou na aba Planejamento (períodos) continua valendo.
    Cada tópico vem dividido em partes de até 2h30 (a revisão espaçada só começa na última parte); hábitos e simulados têm dia e tempo fixos.
    Antes do início, o dia não puxa nada do cronograma; nos dias de "limpeza" (a cada 6 semanas) não entra conteúdo novo. */
 
-const cenarioDe = () => (S.perfil && S.perfil.cenario) || 'capital';
+const cenarioDe = () => 'capital';   // só SP capital (decisão de 29/12/2026)
 function aplicarCronograma() {
   const C = CRONOGRAMA, cen = cenarioDe(), tinhaCrono = !!S.cronoV;
   if (typeof copiarPlano === 'function') copiarPlano(`${hoje()} ${agoraHm()} · antes do cronograma v${C.v}`);
@@ -46,7 +46,9 @@ function aplicarCronograma() {
       novos.push(...ses.map(s => ({ ...s })));
       continue;
     }
-    const v = velhos.get(x.id) || equivalente(x);
+    // hábitos (inglês, interpretação, redação, simulado...) repetem o mesmo título toda semana: levar o "feito" pelo nome marcaria todos os
+    // futuros como feitos. Só conteúdo e obras (título único por etapa) herdam pelo nome.
+    const v = velhos.get(x.id) || (!x.habito || x.habito === 'obra' ? equivalente(x) : null);
     const a = { ...x, ord: x.ord ?? 0.5, feito: !!v?.feito, semOrig: x.semana };
     if (window.limparNomeAssunto && a.tag) a.tag = window.limparNomeAssunto(a.tag);
     if (x.min_ != null) {               // conteúdo: ~40% teoria e o resto em questões (o app recalcula pelo ritmo dela)
@@ -72,7 +74,9 @@ function aplicarCronograma() {
   // preserva assuntos adicionados manualmente pela usuária e itens de períodos planejados, descartando o plano base genérico legado
   const baseTits = new Set(Object.values(typeof CONTEUDO !== 'undefined' ? CONTEUDO : {}).flat());
   const ehLegadoBase = a => !a.crono && !a.periodo && !a.feito && (a.base || baseTits.has(a.titulo) || /^(Redação:|Simulado |Revisão de )/.test(a.titulo || ''));
-  S.assuntos = [...S.assuntos.filter(a => a.periodo || (!a.crono && !ehLegadoBase(a))), ...novos];
+  // os hábitos que ela já fez no plano anterior ficam como registro (o plano novo traz só os de agora em diante)
+  const idsNovos = new Set(novos.map(a => a.id)), habFeitos = velhosArr.filter(a => a.habito && a.habito !== 'obra' && a.feito && !idsNovos.has(a.id));
+  S.assuntos = [...S.assuntos.filter(a => a.periodo || (!a.crono && !ehLegadoBase(a))), ...habFeitos, ...novos];
   // dias de hoje em diante: bloco de assunto que não existe mais passa para o equivalente novo; se não houver, sai (o dia se completa sozinho)
   const ids = new Set(novos.map(a => a.id));
   const novoDe = (id, concluido) => { const o = velhos.get(id); if (!o) return null; const l = novos.filter(a => chaveNova(a) === chaveNome(o) || chaveNome(a) === chaveNome(o)); if (!l.length) return null;
@@ -124,7 +128,7 @@ if (S.datasDela?.['USP (Fuvest), 1ª fase']?.data === '2027-11-07' && S.datasDel
 if (typeof CRONOGRAMA !== 'undefined' && (S.cronoV !== CRONOGRAMA.v || (S.cronoV >= 3 && S.cronoCen !== cenarioDe()))) {
   const n = aplicarCronograma();
   ui.iaMsg = CRONOGRAMA.v >= 8
-    ? `Cronograma atualizado com início em ${dataLonga(CRONOGRAMA.inicio)} (aulas do Ferretto em 1,25×). Até lá, seus dias estão livres e sem atrasos; tudo o que já foi marcado continua salvo.`
+    ? `Cronograma atualizado com início em ${dataLonga(CRONOGRAMA.inicio)} (aulas do Ferretto em 1,25×). ${hoje() < CRONOGRAMA.inicio ? 'Até lá, seus dias estão livres e sem atrasos; tudo' : 'Nada ficou atrasado, e tudo'} o que já foi marcado continua salvo.`
     : CRONOGRAMA.v >= 4
     ? `Plano atualizado com as aulas do Ferretto: em cada assunto aparecem o módulo e as aulas para assistir (em 1,25×). O que você já fez continua marcado. O plano anterior ficou guardado em Ajustes > Cópias do plano.`
     : `O cronograma novo (v${CRONOGRAMA.v}) está no app: ${n} itens até setembro, com conteúdo, revisões, hábitos e simulados. O plano antigo ficou guardado em Ajustes > Cópias do plano.`;
@@ -156,11 +160,4 @@ const cronoLibera = () => S.cronoInicio || (typeof CRONOGRAMA !== 'undefined' &&
   return l;
 }; }
 
-// Ajustes: cenário das provas (muda as provas e, de maio em diante, a lista de obras)
-{ const v0 = VIEWS.ajustes; VIEWS.ajustes = function () {
-  const c = cenarioDe();
-  return v0() + `<section class="cartao"><h2>Onde vou prestar</h2>
-    <p class="fraco" style="margin:0">Muda as provas no calendário e, a partir de maio, a lista de obras literárias. Até o fim de abril as obras alternam as duas listas. Decidir até 30/04.</p>
-    <div class="linha">${[['capital', 'São Paulo capital (Fuvest, Santa Casa, Einstein, UNIFESP, São Camilo, FMABC)'], ['campinas', 'Campinas (Unicamp, PUC-Campinas)']].map(([v, t]) => `<button class="chip" data-acao="cenario" data-v="${v}" aria-pressed="${c === v}">${t}</button>`).join('')}</div></section>`;
-}; }
-ACOES.cenario = el => { (S.perfil ||= {}).cenario = el.dataset.v; const n = aplicarCronograma(); ui.iaMsg = `Plano ajustado para ${el.dataset.v === 'campinas' ? 'Campinas' : 'São Paulo capital'} (${n} itens).`; render(); };
+// (29/12/2026) Ela vai prestar só São Paulo capital: a opção Campinas saiu dos Ajustes e do cronograma.
